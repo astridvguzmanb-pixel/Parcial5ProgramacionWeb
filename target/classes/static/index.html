@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es" ng-app="rutasApp">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Rutas Turísticas</title>
+    <!-- Bootstrap 5.3.3 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="estilos.css">
+</head>
+<body ng-controller="MainCtrl" ng-cloak>
+<header class="app-header py-4 mb-4">
+    <div class="container-fluid px-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
+            <div>
+                <p class="mb-1 text-uppercase small fw-semibold">Programación Web 2</p>
+                <h1 class="h2 mb-1">Rutas turísticas</h1>
+                <p class="mb-0">Ciudad, ruta y paradas en un solo recorrido.</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a class="btn btn-outline-light btn-sm" href="/swagger-ui.html" target="_blank">Swagger</a>
+                <a class="btn btn-outline-light btn-sm" href="/h2-console" target="_blank">Consola H2</a>
+            </div>
+        </div>
+    </div>
+</header>
+
+<main class="container-fluid px-4 pb-5">
+    <div class="alert alert-dismissible fade show" ng-class="'alert-' + mensaje.tipo" role="alert" ng-if="mensaje">
+        {{ mensaje.texto }}
+        <button type="button" class="btn-close" ng-click="cerrarMensaje()" aria-label="Cerrar"></button>
+    </div>
+
+    <div class="row g-4">
+        <section class="col-lg-4">
+            <div class="card panel-card">
+                <div class="card-header py-3">
+                    <h2 class="h5 mb-0">Ciudades</h2>
+                    <p class="text-muted small mb-0">Seleccione una ciudad para ver sus rutas.</p>
+                </div>
+                <div class="list-group list-group-flush">
+                    <button type="button"
+                            class="list-group-item list-group-item-action py-3"
+                            ng-repeat="ciudad in ciudades"
+                            ng-class="{active: ciudadSeleccionada && ciudadSeleccionada.id === ciudad.id}"
+                            ng-click="seleccionarCiudad(ciudad)">
+                        <div class="fw-semibold">{{ ciudad.nombre }}</div>
+                        <div class="small" ng-class="ciudadSeleccionada && ciudadSeleccionada.id === ciudad.id ? 'text-white-50' : 'text-muted'">
+                            {{ ciudad.pais.nombre }} ({{ ciudad.pais.codigoAlfa2 }}) ·
+                            {{ ciudad.latitud }}, {{ ciudad.longitud }}
+                        </div>
+                    </button>
+                    <div class="p-4 empty-hint" ng-if="ciudades.length === 0">No hay ciudades registradas.</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="col-lg-4">
+            <div class="card panel-card">
+                <div class="card-header py-3">
+                    <div class="d-flex justify-content-between align-items-start gap-2">
+                        <div>
+                            <h2 class="h5 mb-0">Rutas</h2>
+                            <p class="text-muted small mb-0" ng-if="ciudadSeleccionada">{{ ciudadSeleccionada.nombre }}</p>
+                            <p class="text-muted small mb-0" ng-if="!ciudadSeleccionada">Ninguna ciudad seleccionada</p>
+                        </div>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2 mt-3">
+                        <button type="button" class="btn btn-success btn-sm" ng-click="abrirModalRuta(false)" ng-disabled="!ciudadSeleccionada">Agregar ruta</button>
+                        <button type="button" class="btn btn-outline-primary btn-sm" ng-click="abrirModalRuta(true)" ng-disabled="!rutaSeleccionada">Editar ruta</button>
+                        <button type="button" class="btn btn-outline-danger btn-sm" ng-click="eliminarRuta()" ng-disabled="!rutaSeleccionada">Eliminar ruta</button>
+                    </div>
+                </div>
+                <div class="list-group list-group-flush" ng-if="ciudadSeleccionada">
+                    <button type="button"
+                            class="list-group-item list-group-item-action py-3"
+                            ng-repeat="ruta in rutas"
+                            ng-class="{active: rutaSeleccionada && rutaSeleccionada.id === ruta.id}"
+                            ng-click="seleccionarRuta(ruta)">
+                        <div class="d-flex justify-content-between align-items-center gap-2">
+                            <span class="fw-semibold">{{ ruta.nombre }}</span>
+                            <span class="badge text-bg-light text-dark">{{ ruta.tipo.nombre }}</span>
+                        </div>
+                        <div class="small mt-1" ng-class="rutaSeleccionada && rutaSeleccionada.id === ruta.id ? 'text-white-50' : 'text-muted'">
+                            {{ ruta.descripcion }}
+                        </div>
+                    </button>
+                    <div class="p-4 empty-hint" ng-if="rutas.length === 0">Esta ciudad no tiene rutas.</div>
+                </div>
+                <div class="p-4 empty-hint" ng-if="!ciudadSeleccionada">Seleccione una ciudad de la primera columna.</div>
+            </div>
+        </section>
+
+        <section class="col-lg-4">
+            <div class="card panel-card">
+                <div class="card-header py-3">
+                    <h2 class="h5 mb-0">Paradas</h2>
+                    <p class="text-muted small mb-0" ng-if="rutaSeleccionada">{{ rutaSeleccionada.nombre }} · ordenadas por orden</p>
+                    <p class="text-muted small mb-0" ng-if="!rutaSeleccionada">Ninguna ruta seleccionada</p>
+                    <div class="d-flex flex-wrap gap-2 mt-3">
+                        <button type="button" class="btn btn-success btn-sm" ng-click="abrirModalParada(false)" ng-disabled="!rutaSeleccionada">Agregar parada</button>
+                        <button type="button" class="btn btn-outline-primary btn-sm" ng-click="abrirModalParada(true)" ng-disabled="!paradaSeleccionada">Editar parada</button>
+                        <button type="button" class="btn btn-outline-danger btn-sm" ng-click="eliminarParada()" ng-disabled="!paradaSeleccionada">Eliminar parada</button>
+                    </div>
+                </div>
+                <div class="list-group list-group-flush" ng-if="rutaSeleccionada">
+                    <button type="button"
+                            class="list-group-item list-group-item-action py-3"
+                            ng-repeat="parada in paradas"
+                            ng-class="{active: paradaSeleccionada && paradaSeleccionada.id === parada.id}"
+                            ng-click="seleccionarParada(parada)">
+                        <div class="d-flex gap-3 align-items-start">
+                            <span class="orden-badge">{{ parada.orden }}</span>
+                            <div>
+                                <div class="fw-semibold">{{ parada.nombre }}</div>
+                                <div class="small" ng-class="paradaSeleccionada && paradaSeleccionada.id === parada.id ? 'text-white-50' : 'text-muted'">
+                                    {{ parada.tiempo }} min · {{ parada.latitud }}, {{ parada.longitud }}
+                                </div>
+                                <div class="small mt-1">{{ parada.descripcion }}</div>
+                            </div>
+                        </div>
+                    </button>
+                    <div class="p-4 empty-hint" ng-if="paradas.length === 0">Esta ruta no tiene paradas.</div>
+                </div>
+                <div class="p-4 empty-hint" ng-if="!rutaSeleccionada">Seleccione una ruta para ver sus paradas.</div>
+            </div>
+        </section>
+    </div>
+</main>
+
+<div class="modal fade" id="modalRuta" tabindex="-1" aria-labelledby="modalRutaTitulo" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <form ng-submit="guardarRuta()">
+                <div class="modal-header">
+                    <h3 class="modal-title h5" id="modalRutaTitulo">{{ modoRuta === 'editar' ? 'Editar ruta' : 'Agregar ruta' }}</h3>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label class="form-label" for="rutaNombre">Nombre</label>
+                            <input id="rutaNombre" class="form-control" ng-model="rutaForm.nombre" required maxlength="255">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="rutaTipo">Tipo</label>
+                            <select id="rutaTipo" class="form-select" ng-model="rutaForm.tipoId"
+                                    ng-options="tipo.id as tipo.nombre for tipo in tipos" required>
+                                <option value="" disabled>Seleccione un tipo</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="rutaCiudad">Ciudad</label>
+                            <select id="rutaCiudad" class="form-select" ng-model="rutaForm.ciudadId"
+                                    ng-options="ciudad.id as ciudad.nombre for ciudad in ciudades" required>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="rutaDescripcion">Descripción</label>
+                            <textarea id="rutaDescripcion" class="form-control" rows="3" ng-model="rutaForm.descripcion" required></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-success" ng-disabled="guardando">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalParada" tabindex="-1" aria-labelledby="modalParadaTitulo" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <form ng-submit="guardarParada()">
+                <div class="modal-header">
+                    <h3 class="modal-title h5" id="modalParadaTitulo">{{ modoParada === 'editar' ? 'Editar parada' : 'Agregar parada' }}</h3>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label class="form-label" for="paradaNombre">Nombre</label>
+                            <input id="paradaNombre" class="form-control" ng-model="paradaForm.nombre" required maxlength="255">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="paradaOrden">Orden</label>
+                            <input id="paradaOrden" type="number" min="1" class="form-control" ng-model="paradaForm.orden" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="paradaRuta">Ruta</label>
+                            <select id="paradaRuta" class="form-select" ng-model="paradaForm.rutaId"
+                                    ng-options="ruta.id as ruta.nombre for ruta in rutas" required>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="paradaLatitud">Latitud</label>
+                            <input id="paradaLatitud" type="number" step="any" class="form-control" ng-model="paradaForm.latitud" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="paradaLongitud">Longitud</label>
+                            <input id="paradaLongitud" type="number" step="any" class="form-control" ng-model="paradaForm.longitud" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="paradaTiempo">Tiempo (minutos)</label>
+                            <input id="paradaTiempo" type="number" min="1" class="form-control" ng-model="paradaForm.tiempo" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="paradaDescripcion">Descripción</label>
+                            <textarea id="paradaDescripcion" class="form-control" rows="3" ng-model="paradaForm.descripcion" required></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-success" ng-disabled="guardando">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- AngularJS 1.8.3 y Bootstrap 5.3.3 -->
+<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

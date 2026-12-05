@@ -1,0 +1,62 @@
+[ng\:cloak], [ng-cloak], .ng-cloak {
+    display: none !important;
+}
+
+body {
+    background: #eef3f0;
+    color: #1c2b24;
+}
+
+.app-header {
+    background: linear-gradient(120deg, #0f3d32 0%, #1f7a63 55%, #d4a017 100%);
+    color: #fff;
+}
+
+.app-header a {
+    color: #fff;
+}
+
+.panel-card {
+    min-height: 70vh;
+    border: 0;
+    border-radius: 1rem;
+    box-shadow: 0 0.4rem 1.2rem rgba(15, 61, 50, 0.08);
+}
+
+.panel-card .card-header {
+    background: #fff;
+    border-bottom: 1px solid #e6eee9;
+    border-radius: 1rem 1rem 0 0;
+}
+
+.list-group-item {
+    cursor: pointer;
+    border-left: 0;
+    border-right: 0;
+}
+
+.list-group-item.active {
+    background-color: #1f7a63;
+    border-color: #1f7a63;
+}
+
+.orden-badge {
+    width: 2rem;
+    height: 2rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #e7f4ef;
+    color: #0f3d32;
+    font-weight: 700;
+}
+
+.list-group-item.active .orden-badge {
+    background: rgba(255, 255, 255, 0.2);
+    color: #fff;
+}
+
+.empty-hint {
+    color: #6c757d;
+}
